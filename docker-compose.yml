@@ -1,0 +1,10 @@
+services:
+  qr_service:
+    build: .
+    ports:
+      - "9292:9292"
+    environment:
+      - AUTH_TOKEN=${AUTH_TOKEN}
+    volumes:
+      - .:/app
+    restart: unless-stopped
