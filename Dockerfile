@@ -2,8 +2,10 @@ FROM ruby:3.4.5-slim
 
 RUN apt-get update && apt-get install -y \
     build-essential \
+    imagemagick \
     libmagickwand-dev \
     zbar-tools \
+    && sed -i '/PDF/d' /etc/ImageMagick-6/policy.xml \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

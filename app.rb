@@ -46,12 +46,19 @@ helpers do
 
   def convert_pdf_to_images(path)
     output_pattern = "/tmp/#{SecureRandom.uuid}-%03d.png"
-    MiniMagick::Tool::Convert.new do |convert|
-      convert.density(300)
-      convert << path
-      convert << output_pattern
+
+    images = []
+    begin
+      image = MiniMagick::Image.read(File.open(path))
+      image.pages.each_with_index do |page, index|
+        page.write(output_pattern.sub("%03d", format("%03d", index)))
+        images << output_pattern.sub("%03d", format("%03d", index))
+      end
+    rescue => e
+      halt 500, json(error: "Failed to convert PDF: #{e.message}")
     end
-    Dir[output_pattern.sub("%03d", "*")]
+
+    images
   end
 
   def write_tempfile(file, ext)
